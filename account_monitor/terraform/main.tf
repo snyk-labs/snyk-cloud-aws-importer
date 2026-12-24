@@ -121,16 +121,35 @@ resource "aws_iam_policy" "lambda_policy" {
   })
 }
 
+# Provide the Lambda package: build it locally with build_lambda.sh, or download a pre-built zip if lambda_package_url is set.
+# Runs at plan time so the file exists when the function is created.
+data "external" "lambda_package" {
+  program = ["bash", "-c", <<-EOT
+    set -euo pipefail
+    dest="${path.module}/.build/lambda-account-monitor-package.zip"
+    mkdir -p "$(dirname "$dest")"
+    if [ -n "${var.lambda_package_url}" ]; then
+      curl -fsSL "${var.lambda_package_url}" -o "$dest" >&2
+    else
+      bash "${path.module}/../build_lambda.sh" >&2
+      cp "${path.module}/../lambda-account-monitor-package.zip" "$dest"
+    fi
+    hash=$(openssl dgst -sha256 -binary "$dest" | openssl base64 -A)
+    printf '{"filename":"%s","hash":"%s"}' "$dest" "$hash"
+  EOT
+  ]
+}
+
 # Deploy our Lambda function
 resource "aws_lambda_function" "snyk_cloud_monitor_function" {
     function_name = var.lambda_name
     description = "Snyk Cloud AWS Account Monitor Function"
     handler = "main.lambda_handler"
-    s3_bucket = "aws-account-monitor"
-    s3_key = "lambda-account-monitor-package-v0.3.0.zip"
+    filename = data.external.lambda_package.result.filename
+    source_code_hash = data.external.lambda_package.result.hash
     memory_size = 128
     role = "${aws_iam_role.lambda_role.arn}"
-    runtime = "python3.9"
+    runtime = "python3.13"
     timeout = 600
     environment {
         variables = {
