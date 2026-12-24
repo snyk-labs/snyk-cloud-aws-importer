@@ -20,6 +20,13 @@ Parameters:
     Type: String
     Description: Name of Lambda function to create.
     AllowedPattern: '^.*[^0-9]$'
+  LambdaCodeS3Bucket:
+    Type: String
+    Description: S3 bucket in your account holding the Lambda package zip downloaded from the latest GitHub release.
+  LambdaCodeS3Key:
+    Type: String
+    Description: S3 key of the Lambda package zip (lambda-account-monitor-package.zip from the latest GitHub release).
+    Default: lambda-account-monitor-package.zip
   SnykAPIToken:
     Type: String
     Description: API Token of Service Account / PAT from Snyk
@@ -136,10 +143,12 @@ Resources:
       FunctionName:
         'Fn::Sub': '${LambdaName}'
       Description: Snyk Cloud AWS Account Monitor Function
-      Runtime: python3.10
+      Runtime: python3.13
       Code:
-        S3Bucket: aws-account-monitor
-        S3Key: lambda-account-monitor-package-v0.3.0.zip
+        S3Bucket:
+          Ref: LambdaCodeS3Bucket
+        S3Key:
+          Ref: LambdaCodeS3Key
       Handler: main.lambda_handler
       MemorySize: 128
       Environment:

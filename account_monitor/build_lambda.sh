@@ -15,11 +15,20 @@
 #
 #!/bin/bash
 
+set -euo pipefail
+
+# Always run relative to this script so it works from any directory (e.g. Terraform)
+cd "$(dirname "$0")"
+
+# Start from a clean state
+rm -rf _package lambda-account-monitor-package.zip
+
 # Make a temporary folder for the package
 mkdir _package
 
-# Install package dependencies
-pip3 install -r assets/lambda/requirements.txt --target ./_package
+# Install package dependencies built for the Lambda runtime (Linux x86_64, Python 3.13), whatever the build machine is
+pip3 install -r assets/lambda/requirements.txt --target ./_package \
+    --platform manylinux2014_x86_64 --implementation cp --python-version 3.13 --only-binary=:all:
 
 # Copy the lambda function itself to the package
 cp assets/lambda/main.py ./_package

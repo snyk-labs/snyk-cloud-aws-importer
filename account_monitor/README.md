@@ -28,17 +28,14 @@ the email address of the AWS account
 * *account_org_mapping_rules.[].filter.name_patterns*: A list of patterns to match against (accepts wildcards). These patterns will be tested against
 the friendly name of the AWS account
 
-### Building AWS Lambda Package
-Before the CloudFormation template can be deployed, we must build the Lambda package so that it can be deployed to AWS. To do this ensure the `build_lambda.sh` file ie executable:
+### Lambda package
+The Lambda package (`lambda-account-monitor-package.zip`) is built locally by `build_lambda.sh`. It needs `pip3`, `zip`
+and Python 3.13 on the build machine, and builds dependencies for the Lambda runtime (Linux x86_64, Python 3.13)
+regardless of your OS. A pre-built copy is also attached to each
+[GitHub release](https://github.com/snyk-labs/snyk-cloud-aws-importer/releases/latest) if you prefer not to build.
 
-```bash
-chmod u+x build_lambda.sh
-```
-
-Once the file is executable, you can build the Lambda package simply by running the following command:
-
-```bash
-./build_lambda.sh
-```
-
-This will create a new file in your current working directory called `aws-account-monitor.zip`. This file can now be uploaded to a public S3 bucket or if you prefer to host this in a private bucket.
+* **Terraform**: nothing to do, `terraform plan/apply` runs `build_lambda.sh` for you (needs `bash`, `openssl`). To use a
+pre-built zip instead, set `lambda_package_url` to its URL, for example the latest release asset.
+* **CloudFormation**: Lambda cannot load code from a local path or URL, so the zip must be in S3 in your own account.
+Run `./build_lambda.sh`, upload `lambda-account-monitor-package.zip` to your bucket (`aws s3 cp`), then pass the bucket
+and key as the `LambdaCodeS3Bucket` and `LambdaCodeS3Key` parameters.

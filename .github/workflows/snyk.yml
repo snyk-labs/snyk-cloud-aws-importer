@@ -12,12 +12,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v2
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.10
+          python-version: '3.13'
 
       - name: Install Poetry
         run: curl -sSL https://install.python-poetry.org | python3 -
@@ -37,9 +37,9 @@ jobs:
     steps:
       - uses: actions/checkout@master
       - uses: snyk/actions/setup@master
-      - uses: actions/setup-python@v2
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.10"
+          python-version: "3.13"
           architecture: "x64"
 
       # As we're running with pip for the Lambda function, we need to install our requirements first

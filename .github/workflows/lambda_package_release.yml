@@ -10,7 +10,11 @@ jobs:
     name: Publish Lambda package in releases
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.13'
     - name: Build
       working-directory: ./account_monitor
       run: bash build_lambda.sh

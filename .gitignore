@@ -5,3 +5,6 @@
 .terraform
 terraform.tfstate
 .terraform*
+# Downloaded Lambda package (Terraform)
+account_monitor/terraform/.build/
+account_monitor/lambda-account-monitor-package.zip
